@@ -1,0 +1,10 @@
+# Build output (idf.py build recreates it)
+build/
+
+# Editor / tool caches
+.cache/
+.vscode/
+.DS_Store
+
+# Backup copy idf.py makes when you change settings
+sdkconfig.old
