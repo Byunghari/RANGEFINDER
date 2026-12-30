@@ -4,6 +4,7 @@
 #include "freertos/task.h"
 #include "driver/i2c_master.h"
 #include <math.h>
+#include "calc.h"
 
 // Added to every heading. Seoul: magnetic north is about 9 degrees west of true.
 // Set to 0 to compare against a phone compass with True North off.
