@@ -1,6 +1,6 @@
 # RangeFinder
 
-A handheld rangefinder for hiking and birding, built on an ESP32. Point it at something and it tells you how far away it is, which direction you're facing and how steeply you're aiming.
+A handheld rangefinder for Medusa, built on an ESP32. Point it at something and it tells you how far away it is, which direction you're facing and how steeply you're aiming.
 
 It's being built one step at a time. Each step is small enough to understand completely before moving on, and the git history records each one.
 

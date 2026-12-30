@@ -8,18 +8,8 @@
 // The first 4 bytes are the header: length 21, channel 2, sequence 0.
 // The rest is the "Set Feature" command: FD = set feature, 01 = accelerometer,
 // A0 86 01 00 = 100000 microseconds (100 ms). The zeros are options we don't use.
-uint8_t enable_accel[21] = { 21, 0, 2, 0,
-                             0xFD, 0x01, 0, 0, 0, 0xA0, 0x86, 0x01, 0x00,
-                             0, 0, 0, 0, 0, 0, 0, 0 };
-
-// Same thing for the magnetometer (03), sequence 1.
-uint8_t enable_mag[21]   = { 21, 0, 2, 1,
-                             0xFD, 0x03, 0, 0, 0, 0xA0, 0x86, 0x01, 0x00,
-                             0, 0, 0, 0, 0, 0, 0, 0 };
-
-// Same thing for the gyrometer (02), sequence 2.                        
-uint8_t enable_gyro[21]   = { 21, 0, 2, 2,
-                             0xFD, 0x02, 0, 0, 0, 0xA0, 0x86, 0x01, 0x00,
+uint8_t enable_rot[21]   = { 21, 0, 2, 3,
+                             0xFD, 0x05, 0, 0, 0, 0xA0, 0x86, 0x01, 0x00,
                              0, 0, 0, 0, 0, 0, 0, 0 };
 
 uint8_t packet[512];
@@ -47,9 +37,7 @@ void app_main(void)
     i2c_master_bus_add_device(bus, &bno_cfg, &bno);
 
     // ---- Turn the three sensors on ----
-    i2c_master_transmit(bno, enable_accel, 21, 100);
-    i2c_master_transmit(bno, enable_mag, 21, 100);
-    i2c_master_transmit(bno, enable_gyro, 21, 100);
+    i2c_master_transmit(bno, enable_rot, 21, 100);
 
     // ---- Read forever ----
     while (1) {
@@ -82,15 +70,10 @@ void app_main(void)
 
         // The sensor sends whole numbers. Divide to get real units:
         // accelerometer / 256 = m/s^2, magnetometer / 16 = microtesla.
-        if (sensor == 0x01) {
-            printf("accel  x %6.2f  y %6.2f  z %6.2f  m/s^2  acc %d\n",
-                   x / 256.0, y / 256.0, z / 256.0, accuracy);
-        } else if (sensor == 0x03) {
-            printf("mag    x %6.1f  y %6.1f  z %6.1f  uT     acc %d\n",
-                   x / 16.0, y / 16.0, z / 16.0, accuracy);
-        }else if (sensor == 0x02){
-            printf("gyro   x %6.2f  y %6.2f  z %6.2f  Rad/s     acc %d\n",
-                   x / 512.0, y / 512.0, z / 512.0, accuracy);
-        }
+        if (sensor == 0x05) {
+    int16_t real = packet[19] | (packet[20] << 8);
+    printf("rot    i %6.3f  j %6.3f  k %6.3f  real %6.3f  acc %d\n",
+           x / 16384.0, y / 16384.0, z / 16384.0, real / 16384.0, accuracy);
+} 
     }
 }
