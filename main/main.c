@@ -3,6 +3,12 @@
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 #include "driver/i2c_master.h"
+#include <math.h>
+
+// Added to every heading. Seoul: magnetic north is about 9 degrees west of true.
+// Set to 0 to compare against a phone compass with True North off.
+float heading_offset = 0.0;
+
 
 // Ask for accelerometer readings every 100 ms.
 // The first 4 bytes are the header: length 21, channel 2, sequence 0.
@@ -72,8 +78,17 @@ void app_main(void)
         // accelerometer / 256 = m/s^2, magnetometer / 16 = microtesla.
         if (sensor == 0x05) {
     int16_t real = packet[19] | (packet[20] << 8);
-    printf("rot    i %6.3f  j %6.3f  k %6.3f  real %6.3f  acc %d\n",
-           x / 16384.0, y / 16384.0, z / 16384.0, real / 16384.0, accuracy);
+    float qi = x / 16384.0, qj = y / 16384.0, qk = z / 16384.0, qr = real / 16384.0;
+
+    // Turn the quaternion into a rotation around the vertical axis (radians -> degrees)
+    float yaw = atan2(2 * (qr * qk + qi * qj), 1 - 2 * (qj * qj + qk * qk)) * 180.0 / M_PI;
+
+    // Sensor counts anticlockwise, a compass counts clockwise, so flip it, then add the offset
+    float heading = -yaw + heading_offset;
+    if (heading < 0)    heading += 360;
+    if (heading >= 360) heading -= 360;
+
+    printf("heading %6.1f deg  acc %d\n", heading, accuracy);
 } 
     }
 }
